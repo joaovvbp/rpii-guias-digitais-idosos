@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "description": "Monta o video de um guia a partir dos prints da tela, da marcacao do toque e do texto de cada passo.",
-  "engines": { "node": ">=20" },
+  "engines": { "node": ">=22.9" },
   "scripts": {
-    "start": "node src/servidor.js",
-    "video": "node src/cli.js"
+    "start": "node --env-file-if-exists=.env src/servidor.js",
+    "video": "node --env-file-if-exists=.env src/cli.js"
   },
   "dependencies": {
     "@napi-rs/canvas": "^0.1.65",

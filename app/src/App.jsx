@@ -16,7 +16,7 @@ function Marca() {
   return (
     <Group gap={8} wrap="nowrap">
       <img src="/icone.svg" alt="" width={30} height={30} />
-      <Text fw={700} size="lg" c="petroleo.8">
+      <Text fw={700} size="lg" c="petroleo.8" visibleFrom="xs" style={{ whiteSpace: "nowrap" }}>
         Como Faz
       </Text>
     </Group>

@@ -6,19 +6,22 @@ Cada passo vira um trecho com a legenda grande no alto e o print embaixo: o prin
 
 ## Rodar
 
-Precisa de Node 20+ e ffmpeg.
+Precisa de Node 22.9+ e ffmpeg.
 
 ```sh
 npm install
-PIPER_BIN=<piper> PIPER_VOZ=<pt_BR-faber-medium.onnx> npm start   # http://localhost:8787
+cp .env.example .env   # e preencher a voz (ver Voz, abaixo)
+npm start              # http://localhost:8787
 ```
+
+`npm start` e `npm run video` leem o `.env`, que fica fora do git. A chave do Gemini vai nele (no computador) ou num secret do Cloud Run, nunca no repositorio.
 
 ## Gerar um video direto de uma pasta
 
 Para o video de referencia e para os videos da biblioteca, sem passar pelo app:
 
 ```sh
-node src/cli.js <pasta> [saida.mp4]
+npm run video -- <pasta> [saida.mp4]
 ```
 
 A pasta tem os prints e um `guia.json`:
