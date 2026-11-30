@@ -1,0 +1,16 @@
+{
+  "name": "como-faz-servidor",
+  "private": true,
+  "type": "module",
+  "description": "Monta o video de um guia a partir dos prints da tela, da marcacao do toque e do texto de cada passo.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/servidor.js",
+    "video": "node src/cli.js"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "express": "^5.1.0",
+    "multer": "^2.0.0"
+  }
+}
