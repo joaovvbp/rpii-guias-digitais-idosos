@@ -183,8 +183,10 @@ export function desenhistaCartao({ titulo, linhasMenores = [], rodape = "Como Fa
   const grande = ajustar(ctx, titulo, LARGURA - 2 * MARGEM - 20, [76, 66, 58, 50], 5);
   const menores = linhasMenores.map((texto) => ajustar(ctx, texto, LARGURA - 2 * MARGEM - 20, [38, 34], 3, "GuiaTexto"));
 
-  return function desenhar(t) {
-    const entrada = suave(t / 0.6);
+  // Sem animacao de entrada: o primeiro quadro vira a miniatura do video no WhatsApp,
+  // entao o titulo ja precisa estar nele.
+  return function desenhar() {
+    const entrada = 1;
     ctx.fillStyle = CORES.marca;
     ctx.fillRect(0, 0, LARGURA, ALTURA);
 
