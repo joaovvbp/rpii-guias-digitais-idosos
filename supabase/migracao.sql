@@ -27,6 +27,11 @@ create trigger guias_atualizado before update on public.guias
 
 alter table public.guias enable row level security;
 
+-- So quem esta logado usa a tabela, e as regras abaixo limitam cada um aos proprios guias.
+-- Explicito porque projetos novos do Supabase podem nao expor tabelas novas sozinhos.
+revoke all on public.guias from anon;
+grant select, insert, update, delete on public.guias to authenticated;
+
 drop policy if exists "guias do dono: ler" on public.guias;
 drop policy if exists "guias do dono: criar" on public.guias;
 drop policy if exists "guias do dono: alterar" on public.guias;
@@ -51,3 +56,10 @@ create policy "arquivos do dono: enviar" on storage.objects for insert to authen
   with check (bucket_id = 'arquivos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "arquivos do dono: apagar" on storage.objects for delete to authenticated
   using (bucket_id = 'arquivos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Ping publico, sem ler dado nenhum: uma tarefa do GitHub Actions chama a cada 3 dias
+-- para o projeto gratis do Supabase nao pausar por falta de uso.
+create or replace function public.ping() returns timestamptz
+language sql stable as $$ select now() $$;
+revoke all on function public.ping() from public;
+grant execute on function public.ping() to anon, authenticated;
