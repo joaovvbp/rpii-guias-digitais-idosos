@@ -7,6 +7,7 @@
 //
 // Variaveis: PORT (8787), ORIGENS (origens liberadas no CORS, separadas por virgula; padrao *),
 // SUPABASE_URL e SUPABASE_ANON_KEY (se definidas, so aceita pedido com sessao valida do app),
+// LIMITE_DIA e LIMITE_USUARIO_DIA (videos por dia no total e por conta; padrao 100 e 20),
 // e as de voz em src/voz.js.
 import express from "express";
 import multer from "multer";
@@ -48,10 +49,32 @@ async function exigirSessao(req, res, next) {
   try {
     const r = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, authorization: `Bearer ${token}` } });
     if (!r.ok) return res.status(401).json({ erro: "sessão expirada, entre de novo" });
+    req.usuario = (await r.json()).id;
     next();
   } catch (e) {
     next(e);
   }
+}
+
+// Teto de videos por dia (no total e por conta), para o custo da nuvem nunca sair da faixa
+// gratis. O contador fica na memoria: zera se a instancia reiniciar, o que so acontece
+// depois de um tempo sem pedidos.
+const LIMITE_DIA = Number(process.env.LIMITE_DIA || 100);
+const LIMITE_USUARIO_DIA = Number(process.env.LIMITE_USUARIO_DIA || 20);
+const contagem = { dia: "", total: 0, porUsuario: new Map() };
+const hoje = () => new Date(Date.now() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+function limitarPorDia(req, res, next) {
+  if (contagem.dia !== hoje()) Object.assign(contagem, { dia: hoje(), total: 0, porUsuario: new Map() });
+  const quem = req.usuario || "anonimo";
+  const meus = contagem.porUsuario.get(quem) || 0;
+  if (contagem.total >= LIMITE_DIA || meus >= LIMITE_USUARIO_DIA) {
+    console.warn(`limite do dia: total ${contagem.total}, ${quem} ${meus}`);
+    return res.status(429).json({ erro: "Chegamos ao limite de vídeos de hoje. Tente de novo amanhã." });
+  }
+  contagem.total += 1;
+  contagem.porUsuario.set(quem, meus + 1);
+  next();
 }
 
 // Um video por vez: a montagem usa a CPU inteira, e na nuvem a maquina e pequena.
@@ -64,7 +87,7 @@ const naFila = (tarefa) => {
 
 app.get("/api/saude", (_req, res) => res.json({ ok: true, voz: provedor() }));
 
-app.post("/api/video", exigirSessao, upload.any(), async (req, res) => {
+app.post("/api/video", exigirSessao, limitarPorDia, upload.any(), async (req, res) => {
   let pasta;
   try {
     const guia = JSON.parse(req.body?.guia || "null");

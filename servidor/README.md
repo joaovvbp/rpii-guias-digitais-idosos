@@ -56,7 +56,7 @@ Sem `VOZ`, o servidor usa o Gemini se houver chave, senao o Piper se estiver con
 - `GET /api/saude`: `{ ok, voz }`.
 - `POST /api/video`: multipart com o campo `guia` (o JSON acima) e um arquivo por print ou audio, com o nome do campo igual ao nome usado no guia. Devolve `video/mp4` e o cabecalho `X-Duracao`. Erros do guia voltam como 400 com `{ erro }`.
 
-Um video por vez (fila), ate 12 passos, ate 12 MB por arquivo. Com `SUPABASE_URL` e `SUPABASE_ANON_KEY` definidas, so aceita pedido com a sessao de alguem logado no app. `ORIGENS` limita o CORS (padrao `*`).
+Um video por vez (fila), ate 12 passos, ate 12 MB por arquivo. No maximo `LIMITE_DIA` videos por dia no total (padrao 100) e `LIMITE_USUARIO_DIA` por conta (padrao 20); depois disso responde 429. Com `SUPABASE_URL` e `SUPABASE_ANON_KEY` definidas, so aceita pedido com a sessao de alguem logado no app. `ORIGENS` limita o CORS (padrao `*`).
 
 ## Publicar no Cloud Run
 
