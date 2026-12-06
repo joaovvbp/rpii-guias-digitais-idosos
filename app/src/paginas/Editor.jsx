@@ -74,7 +74,7 @@ function Passo({ passo, numero, total, mudar, mover, apagar, trocarPrint }) {
             </Center>
             <Group justify="space-between" mt={6}>
               <Text size="sm" c={passo.marca ? "dimmed" : "toque.7"} fw={passo.marca ? 400 : 700}>
-                {passo.marca ? "Toque em outro lugar para mudar a marca." : "Toque na imagem onde a pessoa deve tocar."}
+                {passo.marca ? "Arraste a marca para mover. Puxe as bolinhas dos cantos para mudar o tamanho." : "Toque na imagem onde a pessoa deve tocar."}
               </Text>
               <FileButton onChange={escolher} accept="image/png,image/jpeg,image/webp">
                 {(props) => (

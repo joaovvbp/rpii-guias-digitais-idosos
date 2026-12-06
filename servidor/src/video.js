@@ -20,7 +20,6 @@ import { falar } from "./voz.js";
 export const MAX_PASSOS = 12;
 const ATRASO_FALA = 0.5;  // a fala comeca depois que a tela aparece
 const PAUSA = 1.0;        // tela parada depois da fala
-const MINIMO_PASSO = 3.5;
 const MINIMO_CARTAO = 3.0;
 
 export function validar(guia) {
@@ -48,7 +47,10 @@ export function tituloCompleto(titulo) {
 
 async function trecho({ desenhar, audio, destino }) {
   const fala = audio ? await duracao(audio) : 0;
-  const total = Math.max(desenhar.minimo, audio ? ATRASO_FALA + fala + PAUSA : 0);
+  // o passo monta a propria linha do tempo a partir da fala; os cartoes usam o minimo
+  const total = desenhar.duracao
+    ? desenhar.duracao(fala)
+    : Math.max(desenhar.minimo, audio ? ATRASO_FALA + fala + PAUSA : 0);
   const quadros = Math.round(total * QPS);
   const som = audio
     ? ["-i", audio]
@@ -98,7 +100,6 @@ export async function montarVideo({ guia, pasta, saida, aoProgredir = () => {} }
     for (const [i, passo] of guia.passos.entries()) {
       const imagem = await loadImage(await readFile(path.join(pasta, passo.imagem)));
       const desenhar = desenhistaPasso({ imagem, frase: passo.frase, numero: i + 1, total: n, marca: passo.marca });
-      desenhar.minimo = MINIMO_PASSO;
       etapas.push({
         desenhar,
         audio: passo.audio ? path.join(pasta, passo.audio) : null,
