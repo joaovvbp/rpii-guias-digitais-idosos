@@ -14,7 +14,10 @@ Usuario primario, quem monta e compartilha o guia: o cuidador ou familiar.
 Usuario final, quem segue o guia: a pessoa idosa.
 IA entra como assistente na redacao do guia a partir de uma biblioteca de tarefas ja revisadas (Meu INSS, email com anexo, Pix seguro, imprimir arquivo, entre outras), nunca como gerador cego sem revisao.
 
-## A versao final (em construcao)
+## A versao final
+
+**Para testar:** https://comofaz.vercel.app (crie uma conta com qualquer e-mail; nao ha confirmacao).
+
 
 Decisao de 23/11, depois da validacao (E10) e do feedback da apresentacao: o cuidador monta o guia uma vez, a partir de prints reais da tela, e o video chega pronto no WhatsApp do idoso. O idoso nao usa nenhuma interface nova.
 
@@ -23,6 +26,8 @@ Decisao de 23/11, depois da validacao (E10) e do feedback da apresentacao: o cui
 - `supabase/migracao.sql`: banco e arquivos com regra por usuario (cada cuidador so ve o que e seu).
 
 Por que web e nao app nativo: o idoso sai da web por completo (so recebe um video); a parte pesada (voz e montagem do video) fica no servidor, entao o navegador do cuidador so envia prints, marcacoes e textos; e um app nativo exigiria instalacao por APK e, no iPhone, Mac e conta paga de desenvolvedor.
+
+Onde roda: o app na Vercel, o banco, o login e os arquivos no Supabase (plano gratis), e o servidor de video no Cloud Run, com no maximo uma instancia e um teto de videos por dia para o custo ficar na faixa gratis. Uma tarefa do GitHub Actions (`.github/workflows/manter-supabase.yml`) evita que o Supabase pause por falta de uso.
 
 Como rodar e publicar: `app/README.md` e `servidor/README.md`.
 
