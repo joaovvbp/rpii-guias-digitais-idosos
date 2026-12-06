@@ -2,7 +2,7 @@ import { Alert, Button, Card, Center, Group, List, Loader, Progress, Stack, Text
 import { notifications } from "@mantine/notifications";
 import { IconBrandWhatsapp, IconDownload, IconEdit, IconRefresh } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useUrlDoArquivo } from "../componentes/arquivos.js";
 import { assinaturaDoGuia, dados, tituloCompleto } from "../dados/index.js";
 import { baixar, compartilhar, gerarVideo, nomeDoArquivo, pendencias, podeCompartilharArquivo } from "../video.js";
@@ -38,6 +38,18 @@ export default function Video() {
 
   useEffect(() => () => urlNovo && URL.revokeObjectURL(urlNovo), [urlNovo]);
 
+  // Vindo do botao "Gerar o video" do editor, ja comeca a gerar (uma vez so).
+  const local = useLocation();
+  const gerarRef = useRef(null);
+  const autoFeito = useRef(false);
+  useEffect(() => {
+    if (!guia || autoFeito.current || !local.state?.gerar) return;
+    autoFeito.current = true;
+    navegar(local.pathname, { replace: true, state: null });
+    const jaTem = guia.video && guia.video.assinatura === assinaturaDoGuia(guia);
+    if (pendencias(guia).length === 0 && !jaTem) gerarRef.current?.();
+  }, [guia, local, navegar]);
+
   if (!guia) {
     return (
       <Center py="xl">
@@ -49,6 +61,8 @@ export default function Video() {
   const faltando = pendencias(guia);
   const atual = guia.video && guia.video.assinatura === assinaturaDoGuia(guia);
   const url = urlNovo || (atual ? urlSalvo : null);
+
+  gerarRef.current = gerar;
 
   async function gerar() {
     setErro("");

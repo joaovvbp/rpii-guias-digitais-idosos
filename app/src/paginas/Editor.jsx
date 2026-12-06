@@ -334,7 +334,7 @@ export default function Editor() {
             leftSection={<IconVideo />}
             onClick={async () => {
               await salvarAgora();
-              navegar(`/guia/${guia.id}/video`);
+              navegar(`/guia/${guia.id}/video`, { state: { gerar: true } });
             }}
           >
             Gerar o vídeo
